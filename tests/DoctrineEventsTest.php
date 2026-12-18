@@ -29,6 +29,10 @@ class DoctrineEventsTest extends TestCase
             paths: [dirname(__DIR__, 2) . '/tests/ORMEntities'],
             isDevMode: true,
         );
+        // Without symfony/var-exporter, ORM 3 needs PHP's native lazy objects.
+        if (PHP_VERSION_ID >= 80400 && method_exists($config, 'enableNativeLazyObjects')) {
+            $config->enableNativeLazyObjects(true);
+        }
 
         $connectionParams = [
             'driver' => 'pdo_sqlite',

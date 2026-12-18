@@ -6,11 +6,14 @@ namespace Edudobay\DoctrineSerializable;
 
 use InvalidArgumentException;
 use ReflectionNamedType;
+use ReflectionProperty;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Serializer;
 
 use function array_merge;
 use function get_debug_type;
+use function property_exists;
+use function ucfirst;
 
 class SerializationHandler
 {
@@ -32,7 +35,7 @@ class SerializationHandler
             foreach ($mapping->domainProperty->getAttributes(Context::class) as $item) {
                 /** @var Context $attr */
                 $attr = $item->newInstance();
-                $context = array_merge($context, $attr->getContext(), $attr->getNormalizationContext());
+                $context = array_merge($context, self::contextOf($attr, 'normalizationContext'));
             }
 
             $format = $mapping->serializable->format;
@@ -71,7 +74,7 @@ class SerializationHandler
             foreach ($mapping->domainProperty->getAttributes(Context::class) as $item) {
                 /** @var Context $attr */
                 $attr = $item->newInstance();
-                $context = array_merge($context, $attr->getContext(), $attr->getDenormalizationContext());
+                $context = array_merge($context, self::contextOf($attr, 'denormalizationContext'));
             }
 
 
@@ -113,5 +116,27 @@ class SerializationHandler
         }
 
         return $propertyType;
+    }
+
+    /**
+     * The common context plus the one specific to the direction ('normalizationContext' or 'denormalizationContext').
+     *
+     * Symfony >= 7.4 exposes public readonly properties and deprecates the getters, which Symfony 8 removed.
+     * Older versions only have the getters.
+     *
+     * @psalm-suppress UndefinedPropertyFetch Psalm 5 cannot load the classes of both Symfony generations.
+     * @return array<string, mixed>
+     */
+    private static function contextOf(Context $attr, string $specific): array
+    {
+        if (property_exists($attr, 'context') && (new ReflectionProperty($attr, 'context'))->isPublic()) {
+            return array_merge($attr->context, $attr->$specific);
+        }
+
+        // Dynamic calls: these methods only exist before Symfony 8, and static analysis runs against either generation.
+        $getCommon = 'getContext';
+        $getSpecific = 'get' . ucfirst($specific);
+
+        return array_merge($attr->$getCommon(), $attr->$getSpecific());
     }
 }

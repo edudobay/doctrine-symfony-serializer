@@ -34,7 +34,7 @@ class Psr6CacheClassMetadataFactoryTest extends TestCase
     public function test_cache_passes_through()
     {
         $factorySpy = new ClassMetadataFactorySpy(new ReflectionClassMetadataFactory());
-        $factory = new Psr6CacheClassMetadataFactory(new ArrayAdapter(storeSerialized: false), $factorySpy);
+        $factory = new Psr6CacheClassMetadataFactory(new ArrayAdapter(0, false), $factorySpy);
 
         $metadata = $factory->getClassMetadata(Entities\EntityOne::class);
         self::assertSame(
