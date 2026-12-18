@@ -72,9 +72,6 @@ class ReflectionClassMetadataFactory implements ClassMetadataFactoryInterface
                 $backingPropertyName = $serializable->backingProperty ?? ('_' . $domainPropertyName);
                 $backingProperty = $properties[$backingPropertyName] ?? throw new InvalidArgumentException("Non-existent property: $backingPropertyName");
 
-                $domainProperty->setAccessible(true);
-                $backingProperty->setAccessible(true);
-
                 $builder->addProperty(
                     $domainProperty,
                     $serializable,
