@@ -9,7 +9,7 @@
         "doctrine/dbal": "^2.10 || ^3.2 || ^4.0",
         "doctrine/event-manager": "^1.1 || ^2.0",
         "doctrine/orm": "^2.12 || ^3.0",
-        "phpdocumentor/reflection-docblock": "^5.3",
+        "phpdocumentor/reflection-docblock": "^5.3 || ^6.0",
         "symfony/property-info": "^7.3 || ^8.0",
         "symfony/type-info": "^7.3 || ^8.0",
         "symfony/serializer": "^5.4 || ^6.0 || ^7.0 || ^8.0"
